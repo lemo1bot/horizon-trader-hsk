@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HorizonTrader — AI Trading Agent on HSK Chain</title>
+<style>
+  :root { --bg:#0b0f17; --panel:#131a26; --line:#233048; --txt:#e6edf6; --dim:#8fa3bd; --acc:#ffb454; --grn:#3ddc97; --red:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:20px 28px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;}
+  header h1 { font-size:22px; margin:0; } header h1 span { color:var(--acc); }
+  header p { margin:2px 0 0; color:var(--dim); font-size:13px; }
+  .wrap { display:grid; grid-template-columns: 1.4fr 1fr; gap:16px; padding:16px 28px; max-width:1280px; margin:0 auto; }
+  @media (max-width: 900px){ .wrap{ grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card h2 { font-size:14px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:0 0 12px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .stat b { display:block; font-size:20px; } .stat span { color:var(--dim); font-size:12px; }
+  .pos { color:var(--grn); } .neg { color:var(--red); }
+  canvas { width:100%; height:180px; }
+  #feed { max-height:300px; overflow:auto; font-size:13px; }
+  #feed div { padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin-bottom:8px; background:#0e141f; }
+  #feed small { color:var(--dim); display:block; }
+  .chatlog { height:220px; overflow:auto; font-size:14px; margin-bottom:10px; }
+  .chatlog div { margin-bottom:8px; } .chatlog .me { text-align:right; }
+  .chatlog .me span { background:#1d2c47; } .chatlog .bot span { background:#0e141f; }
+  .chatlog span { display:inline-block; padding:7px 10px; border-radius:10px; border:1px solid var(--line); max-width:90%; text-align:left;}
+  input, button, select { background:#0e141f; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-size:14px; }
+  button { background:var(--acc); color:#14100a; font-weight:600; cursor:pointer; border:none; }
+  button.ghost { background:transparent; color:var(--txt); border:1px solid var(--line); }
+  .row { display:flex; gap:8px; } .row input { flex:1; }
+  label { font-size:12px; color:var(--dim); display:block; margin:8px 0 4px; }
+  .note { color:var(--dim); font-size:12px; line-height:1.5; }
+  a { color:var(--acc); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Horizon<span>Trader</span></h1>
+    <p>AI trading agent with <b>on-chain risk controls</b> · HSK Chain Horizon Hackathon · Track 1: AI Agent Trading</p>
+  </div>
+  <div class="row">
+    <select id="mode">
+      <option value="replay">Replay: scripted demo run</option>
+      <option value="live">Live: connect wallet (HSK testnet / local)</option>
+    </select>
+    <button id="connectBtn" class="ghost" style="display:none">Connect wallet</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div>
+    <div class="card">
+      <h2>Portfolio</h2>
+      <div class="stats">
+        <div class="stat"><b id="equity">—</b><span>Equity (tUSDT)</span></div>
+        <div class="stat"><b id="pnl">—</b><span>Net P&amp;L</span></div>
+        <div class="stat"><b id="held">—</b><span>mHSK held</span></div>
+        <div class="stat"><b id="price">—</b><span>mHSK price (pool A)</span></div>
+      </div>
+      <canvas id="chart" width="640" height="180"></canvas>
+      <p class="note" id="modeNote">Replay mode: showing the scripted end-to-end run (arbitrage → momentum → crash → on-chain stop-loss) produced by <code>scripts/demo.js</code>. Every number comes from real contract state on a local chain running the exact contracts that deploy to HSK testnet (chainId 133).</p>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Risk controls — enforced by the AgentVault contract, not the agent</h2>
+      <div class="stats">
+        <div class="stat"><b id="maxTrade">1,000</b><span>Max trade size (tUSDT)</span></div>
+        <div class="stat"><b id="stopLoss">5%</b><span>Stop-loss drawdown</span></div>
+        <div class="stat"><b id="dailyCap">2,000</b><span>Daily loss cap (tUSDT)</span></div>
+        <div class="stat"><b id="kill">OFF</b><span>Kill-switch</span></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="conservativeBtn" class="ghost">Set risk: Conservative</button>
+        <button id="balancedBtn" class="ghost">Set risk: Balanced</button>
+        <button id="killBtn" class="ghost">Toggle kill-switch</button>
+      </div>
+      <p class="note">In live mode these buttons send owner transactions to the vault. In replay mode they update the displayed policy and the chat agent acknowledges them. Either way, the contract — not the AI — has the final say: oversized trades, non-allow-listed pools and post-stop-loss trades revert on-chain.</p>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Agent decision feed (logged on-chain)</h2>
+      <div id="feed"><div><small>waiting…</small>Run the demo or connect live.</div></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Talk to the agent</h2>
+      <div class="chatlog" id="chatlog">
+        <div class="bot"><span>Hi — I'm the HorizonTrader agent. Ask me: “show my positions”, “what's my P&amp;L?”, “why did you buy?”, “set risk to conservative”, or “pause trading”.</span></div>
+      </div>
+      <div class="row">
+        <input id="chatIn" placeholder="Ask the agent…" />
+        <button id="chatSend">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

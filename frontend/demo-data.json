@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-11-30T04:13:48.363Z",
+  "network": "hardhat-local (scripted demo; same contracts deploy to HSK testnet, chainId 133)",
+  "contracts": {
+    "usdt": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "hsk": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "poolA": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "poolB": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+    "vault": "0x9A676e781A523b5d0C0e43731313A708CB607508"
+  },
+  "deposit": 10000,
+  "finalEquity": 9673.472589616624,
+  "pnl": -326.52741038337626,
+  "equityCurve": [
+    {
+      "label": "start",
+      "equity": 10000
+    },
+    {
+      "label": "arb-1: after arb",
+      "equity": 10021.477927637847
+    },
+    {
+      "label": "arb-2: after arb",
+      "equity": 10032.461526947713
+    },
+    {
+      "label": "arb-3: after arb",
+      "equity": 10033.264503763032
+    },
+    {
+      "label": "arb-4: hold",
+      "equity": 10033.264503763032
+    },
+    {
+      "label": "mom-1: after momentum buy",
+      "equity": 10034.083108414196
+    },
+    {
+      "label": "mom-2: after arb",
+      "equity": 10084.700525993285
+    },
+    {
+      "label": "mom-3: hold",
+      "equity": 10144.62484402049
+    },
+    {
+      "label": "crash-1: after stop-loss",
+      "equity": 9673.472589616624
+    }
+  ],
+  "decisions": [
+    {
+      "summary": "Spread 600bps: pool B richer than pool A — buy 500.00 tUSDT on A, sell on B",
+      "signalBps": 600,
+      "time": "2026-11-30T04:13:48.249Z"
+    },
+    {
+      "summary": "Spread 385bps: pool B richer than pool A — buy 500.00 tUSDT on A, sell on B",
+      "signalBps": 385,
+      "time": "2026-11-30T04:13:48.265Z"
+    },
+    {
+      "summary": "Spread 177bps: pool B richer than pool A — buy 500.00 tUSDT on A, sell on B",
+      "signalBps": 177,
+      "time": "2026-11-30T04:13:48.279Z"
+    },
+    {
+      "summary": "Momentum up (EMA fast 10.88 > slow 10.62) — opening bounded position",
+      "signalBps": 244,
+      "time": "2026-11-30T04:13:48.309Z"
+    },
+    {
+      "summary": "Spread 117bps: pool A richer than pool B — buy 500.00 tUSDT on B, sell on A",
+      "signalBps": 117,
+      "time": "2026-11-30T04:13:48.320Z"
+    },
+    {
+      "summary": "STOP-LOSS breached (drawdown 72.9%) — exiting full position",
+      "signalBps": -7290,
+      "time": "2026-11-30T04:13:48.359Z"
+    }
+  ]
+}
