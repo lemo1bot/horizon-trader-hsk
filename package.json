@@ -1,0 +1,19 @@
+{
+  "name": "horizon-trader",
+  "version": "1.0.0",
+  "description": "HorizonTrader — AI trading agent with on-chain risk controls on HSK Chain (HSK Chain Horizon Hackathon, Track 1: AI Agent Trading)",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "demo": "hardhat run scripts/demo.js",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "deploy:hsk-testnet": "hardhat run scripts/deploy.js --network hskTestnet",
+    "agent": "hardhat run scripts/agent.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.0"
+  }
+}
